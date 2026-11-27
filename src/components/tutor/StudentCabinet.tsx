@@ -9,6 +9,7 @@ import { StudentInstructions } from '@/components/tutor/StudentInstructions';
 import { StudentLessonCalendar } from '@/components/tutor/StudentLessonCalendar';
 import { StudentProgressSection } from '@/components/tutor/StudentProgressSection';
 import { StudentMockExamsSection } from '@/components/tutor/StudentMockExamsSection';
+import { StudentPaymentLinkBlock } from '@/components/tutor/StudentPaymentLinkBlock';
 import { recordClientDiagnosticEvent } from '@/lib/diagnostics/client/buffer';
 import {
   buildStudentLessonView,
@@ -466,16 +467,12 @@ function StudentPaymentsPanel({
         </p>
 
         <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <PaymentStepBadge step={1} />
-            <a
-              href={STUDENT_PAYMENT_LINK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`flex-1 ${PAYMENT_STEP_BUTTON_CLASS}`}
-            >
-              Ссылка на оплату
-            </a>
+          <div className="flex items-start gap-3">
+            <PaymentStepBadge step={1} className="mt-1" />
+            <StudentPaymentLinkBlock
+              paymentUrl={STUDENT_PAYMENT_LINK_URL}
+              linkButtonClassName={PAYMENT_STEP_BUTTON_CLASS}
+            />
           </div>
 
           <div className="flex items-start gap-3">
