@@ -232,9 +232,17 @@ export function formatMonthYear(date: Date): string {
 
 export function formatStudentShortName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
-  const lastInitial = parts[1]?.[0];
-  if (!lastInitial) return fullName;
-  return `${parts[0]} ${lastInitial}.`;
+  const firstName = parts[0];
+  const surname = parts[1];
+  if (!firstName || !surname) return fullName.trim() || fullName;
+
+  // First two letters of the surname; skip hyphens/spaces/punctuation so
+  // short and compound surnames (e.g. "Ли", "Иванова-Петрова") stay correct.
+  const letters = Array.from(surname).filter((char) => /\p{L}/u.test(char));
+  const surnamePrefix = letters.slice(0, 2).join('');
+  if (!surnamePrefix) return fullName.trim() || fullName;
+
+  return `${firstName} ${surnamePrefix}`;
 }
 
 export function formatTimeRange(startTime: string, endTime: string): string {

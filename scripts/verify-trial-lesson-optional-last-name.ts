@@ -138,12 +138,23 @@ test('позднее можно добавить фамилию в ту же з�
   assert.equal(updated.firstName, 'Алина');
 });
 
-test('тегирование с фамилией сохраняет формат «Имя Ф.»', () => {
-  assert.equal(formatStudentShortName('Алина Иванова'), 'Алина И.');
+test('тегирование с фамилией сохраняет формат «Имя + 2 буквы фамилии»', () => {
+  assert.equal(formatStudentShortName('Алина Иванова'), 'Алина Ив');
+  assert.equal(formatStudentShortName('Саша Хитров'), 'Саша Хи');
+  assert.equal(formatStudentShortName('Маша Ильина'), 'Маша Ил');
+  assert.equal(formatStudentShortName('Петя Борисов'), 'Петя Бо');
+  assert.equal(formatStudentShortName('Артём Крылов'), 'Артём Кр');
   assert.equal(
     formatStudentCheckboxLabel(sampleStudent()),
-    'Алина И.',
+    'Алина Ив',
   );
+});
+
+test('сокращение корректно обрабатывает короткие и составные фамилии', () => {
+  assert.equal(formatStudentShortName('Саша Ли'), 'Саша Ли');
+  assert.equal(formatStudentShortName('Саша Ю'), 'Саша Ю');
+  assert.equal(formatStudentShortName('Саша Иванова-Петрова'), 'Саша Ив');
+  assert.equal(formatStudentShortName('  Маша   Ильина  '), 'Маша Ил');
 });
 
 test('тегирование без фамилии не падает и использует имя', () => {
