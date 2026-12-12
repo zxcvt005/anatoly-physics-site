@@ -62,6 +62,8 @@ export function AssistantSchedule() {
   const {
     lessons,
     addOneOffLesson,
+    updateOneOffLesson,
+    deleteOneOffLesson,
     applyLessonMarking,
     markTodayLesson,
     getMissedLessonsForStudent,
@@ -69,6 +71,9 @@ export function AssistantSchedule() {
   } = useLessons();
   const [viewMode, setViewMode] = useState<ViewMode>('today');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingOneOffLesson, setEditingOneOffLesson] = useState<Lesson | null>(
+    null,
+  );
   const [todaySessionMarkings, setTodaySessionMarkings] = useState<
     Record<string, AssistantMarkedEntry>
   >({});
@@ -299,7 +304,12 @@ export function AssistantSchedule() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <ViewModeToggle viewMode={viewMode} onChange={setViewMode} />
         <div className="flex flex-wrap items-center gap-3">
-          <AddOneOffLessonButton onClick={() => setModalOpen(true)} />
+          <AddOneOffLessonButton
+            onClick={() => {
+              setEditingOneOffLesson(null);
+              setModalOpen(true);
+            }}
+          />
           <GradesCenter />
           <TestsCenter />
           <p className="text-sm text-zinc-500">
@@ -339,6 +349,10 @@ export function AssistantSchedule() {
           slotsByWeekday={slotsByWeekday}
           oneOffByWeekday={oneOffByWeekday}
           studentsById={studentsById}
+          onEditOneOff={(lesson) => {
+            setEditingOneOffLesson(lesson);
+            setModalOpen(true);
+          }}
         />
       )}
 
@@ -358,10 +372,16 @@ export function AssistantSchedule() {
 
       <AddOneOffLessonModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingOneOffLesson(null);
+        }}
         students={students}
         getMissedLessons={getMissedLessonsForStudent}
         onSubmit={addOneOffLesson}
+        editingLesson={editingOneOffLesson}
+        onUpdate={updateOneOffLesson}
+        onDelete={deleteOneOffLesson}
       />
     </div>
   );
@@ -728,10 +748,12 @@ function WeekView({
   slotsByWeekday,
   oneOffByWeekday,
   studentsById,
+  onEditOneOff,
 }: {
   slotsByWeekday: Map<number, WeeklyScheduleSlot[]>;
   oneOffByWeekday: Map<number, Lesson[]>;
   studentsById: Map<string, Student>;
+  onEditOneOff: (lesson: Lesson) => void;
 }) {
   return (
     <>
@@ -775,6 +797,7 @@ function WeekView({
                           key={lesson.id}
                           lesson={lesson}
                           studentsById={studentsById}
+                          onEdit={() => onEditOneOff(lesson)}
                         />
                       ))}
                     </>
@@ -814,6 +837,7 @@ function WeekView({
                       key={lesson.id}
                       lesson={lesson}
                       studentsById={studentsById}
+                      onEdit={() => onEditOneOff(lesson)}
                     />
                   ))}
                 </div>
@@ -858,14 +882,21 @@ function WeekSlotCard({
 function OneOffWeekCard({
   lesson,
   studentsById,
+  onEdit,
 }: {
   lesson: Lesson;
   studentsById: Map<string, Student>;
+  onEdit: () => void;
 }) {
   const student = studentsById.get(lesson.studentId);
 
   return (
-    <div className="rounded-xl border border-violet-500/30 bg-violet-500/5 px-2.5 py-2">
+    <button
+      type="button"
+      onClick={onEdit}
+      className="w-full rounded-xl border border-violet-500/30 bg-violet-500/5 px-2.5 py-2 text-left transition hover:border-violet-400/50 hover:bg-violet-500/10"
+      aria-label="Редактировать разовое занятие"
+    >
       <p className="text-xs font-semibold text-violet-300">
         {formatLessonTimeRange(lesson)}
         <span className="ml-1.5 font-normal text-violet-400/80">
@@ -876,6 +907,6 @@ function OneOffWeekCard({
         {student ? formatStudentShortName(student.name) : '—'}
       </p>
       <LessonTypeBadge lessonType={lesson.lessonType} />
-    </div>
+    </button>
   );
 }
